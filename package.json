@@ -57,7 +57,7 @@
   "license": "MIT",
   "dependencies": {
     "@types/node": ">=25.2.1",
-    "compressible": "^2.0.18",
+    "compressible": "^3.0.0",
     "content-disposition": "^3.0.0",
     "mime-types": "^3.0.2",
     "range-parser": "^1.2.1",
