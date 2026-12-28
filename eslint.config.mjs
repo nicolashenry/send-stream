@@ -860,6 +860,7 @@ export default tseslint.config(
         "import/no-relative-parent-imports": "off",
         "import/no-restricted-paths": "off",
         "import/no-self-import": "warn",
+        "import/no-self-package-import": "warn",
         "import/no-unassigned-import": "warn",
         "import/no-unresolved": "off",
 
