@@ -1198,6 +1198,7 @@ export default tseslint.config(
         "n/prefer-promises/fs": "warn",
         "n/prefer-process-get-builtin-module": "warn",
         "n/process-exit-as-throw": "warn",
+        "n/require-child-process-timeout": "warn",
         "n/shebang": "off",
         "sonarjs/anchor-precedence": "warn",
         "sonarjs/argument-type": "warn",
