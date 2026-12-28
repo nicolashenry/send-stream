@@ -386,7 +386,6 @@ export default tseslint.config(
         "@stylistic/curly-newline": "warn",
         "@stylistic/dot-location": ["warn", "property"],
         "@stylistic/eol-last": "warn",
-        "@stylistic/exp-list-style": "warn",
         "@stylistic/exp-jsx-props-style": "off",
         "@stylistic/func-call-spacing": "off",
         "@stylistic/function-call-spacing": "warn",
@@ -403,6 +402,7 @@ export default tseslint.config(
         "@stylistic/linebreak-style": "off",
         "@stylistic/line-comment-position": "warn",
         "@stylistic/lines-around-comment": "off",
+        "@stylistic/list-style": "warn",
 
         "@stylistic/lines-between-class-members": ["warn", "always", {
             exceptAfterSingleLine: true,
@@ -502,6 +502,8 @@ export default tseslint.config(
         "@stylistic/jsx-pascal-case": "off",
         "@stylistic/jsx-props-no-multi-spaces": "off",
         "@stylistic/jsx-self-closing-comp": "off",
+        "@stylistic/jsx-shorthand-boolean": "off",
+        "@stylistic/jsx-shorthand-fragment": "off",
         "@stylistic/jsx-sort-props": "off",
         "@stylistic/jsx-tag-spacing": "off",
         "@stylistic/jsx-wrap-multilines": "off",
