@@ -905,6 +905,7 @@ export default tseslint.config(
         "jsdoc/no-missing-syntax": "off",
         "jsdoc/no-multi-asterisks": "warn",
         "jsdoc/no-restricted-syntax": "off",
+        "jsdoc/no-unnecessary-type-assertion": "warn",
         "jsdoc/no-types": "warn",
         "jsdoc/no-undefined-types": "warn",
         "jsdoc/normalize-see-links": "warn",
@@ -950,6 +951,7 @@ export default tseslint.config(
         "jsdoc/sort-tags": "warn",
         "jsdoc/tag-lines": "warn",
         "jsdoc/text-escaping": "off",
+        "jsdoc/ts-ban-ts-comment": "off", // Duplicated by @typescript-eslint/ban-ts-comment.
         "jsdoc/ts-method-signature-style": "warn",
         "jsdoc/ts-no-empty-object-type": "warn",
         "jsdoc/ts-no-unnecessary-template-expression": "warn",
