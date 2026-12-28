@@ -198,7 +198,7 @@ export function isRangeFresh(
  * @param range - range to use (empty = *)
  * @returns content-range header
  */
-export function contentRange(rangeType: string, size: number, range?: StreamRange) {
+export function contentRange(rangeType: string, size: number, range?: Pick<StreamRange, 'start' | 'end'>) {
 	const rangeStr = range ? `${ range.start }-${ range.end }` : '*';
 	return `${ rangeType } ${ rangeStr }/${ size }`;
 }
