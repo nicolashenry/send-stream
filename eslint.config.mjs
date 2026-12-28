@@ -245,6 +245,7 @@ export default tseslint.config(
         "@typescript-eslint/no-loss-of-precision": "warn",
         "@typescript-eslint/no-magic-numbers": "off",
         "@typescript-eslint/no-meaningless-void-operator": "warn",
+        "@typescript-eslint/no-misleading-return-type": "warn",
         "@typescript-eslint/no-misused-new": "warn",
         "@typescript-eslint/no-misused-promises": "warn",
         "@typescript-eslint/no-misused-spread": "warn",
@@ -271,6 +272,7 @@ export default tseslint.config(
         "@typescript-eslint/no-unnecessary-parameter-property-assignment": "warn",
         "@typescript-eslint/no-unnecessary-qualifier": "warn",
         "@typescript-eslint/no-unnecessary-template-expression": "warn",
+        "@typescript-eslint/no-unnecessary-type-annotations": "warn",
         "@typescript-eslint/no-unnecessary-type-arguments": "warn",
         "@typescript-eslint/no-unnecessary-type-assertion": "warn",
         "@typescript-eslint/no-unnecessary-type-constraint": "warn",
@@ -285,6 +287,7 @@ export default tseslint.config(
         "@typescript-eslint/no-unsafe-enum-comparison": "warn",
         "@typescript-eslint/no-unsafe-function-type": "warn",
         "@typescript-eslint/no-unsafe-member-access": "warn",
+        "@typescript-eslint/no-unsafe-never": "warn",
         "@typescript-eslint/no-unsafe-operand": "warn",
         "@typescript-eslint/no-unsafe-return": "warn",
         "@typescript-eslint/no-unsafe-type-assertion": "warn",
@@ -313,6 +316,7 @@ export default tseslint.config(
         }],
 
         "@typescript-eslint/prefer-as-const": "warn",
+        "@typescript-eslint/prefer-at": "off",
 
         "@typescript-eslint/prefer-destructuring": ["warn", {
             VariableDeclarator: {
@@ -350,6 +354,8 @@ export default tseslint.config(
         "@typescript-eslint/related-getter-setter-pairs": "warn",
         "@typescript-eslint/require-array-sort-compare": "warn",
         "@typescript-eslint/require-await": "warn",
+        "@typescript-eslint/require-types-exports": "off",
+        "@typescript-eslint/restrict-comparison-operands": "warn",
         "@typescript-eslint/restrict-plus-operands": "warn",
 
         "@typescript-eslint/restrict-template-expressions": ["warn", {
