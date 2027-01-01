@@ -18,6 +18,8 @@ import type {
 	GenericFileSystemStorageOptions,
 	GenericFileData,
 	GenericFSModule,
+	ReadDirectoryOptions,
+	ParsedFilePath,
 } from './file-system-types';
 import {
 	MalformedPathError,
@@ -41,8 +43,8 @@ export function escapeHTMLInPath(path: string): string {
 	return path.replace(/&/ug, '&amp;');
 }
 
-// eslint-disable-next-line no-control-regex, @typescript-eslint/no-inferrable-types
-export const FORBIDDEN_CHARACTERS: RegExp = /[/?<>\\*|":\u0000-\u001F\u0080-\u009F]/u;
+// eslint-disable-next-line no-control-regex
+export const FORBIDDEN_CHARACTERS = /[/?<>\\*|":\u0000-\u001F\u0080-\u009F]/u;
 
 /**
  * File system storage
@@ -101,7 +103,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 	/**
 	 * fs.readdir function
 	 */
-	readonly fsReaddir: (path: string, options: { withFileTypes: true }) => Promise<Dirent[]>;
+	readonly fsReaddir: (path: string, options: ReadDirectoryOptions) => Promise<Dirent[]>;
 
 	/**
 	 * fs.constants constants
@@ -157,7 +159,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 	 * @returns path array
 	 * @throws when the path can not be parsed
 	 */
-	parsePath(path: FilePath): { pathParts: readonly string[]; haveTrailingSlash: boolean } {
+	parsePath(path: FilePath): ParsedFilePath {
 		let pathParts;
 
 		if (typeof path === 'string') {
@@ -509,7 +511,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			? this.fsOpendir(storageInfo.attachedData.resolvedPath)
 			: {
 				[Symbol.asyncIterator]: async function *asyncIterator(this: GenericFileSystemStorage<FileDescriptor>) {
-					const res: Dirent[] = await this.fsReaddir(
+					const res = await this.fsReaddir(
 						storageInfo.attachedData.resolvedPath,
 						{ withFileTypes: true },
 					);
