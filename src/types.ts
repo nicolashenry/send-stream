@@ -62,8 +62,7 @@ export interface PrepareResponseOptions {
 	 */
 	contentDispositionFilename?: string | false;
 	/**
-	 * Status code that will be returned in stream response
-	 * Setting this will disable conditional GET and partial responses for this request
+	 * HTTP status for the response. Setting it disables conditional GET and partial responses for this request.
 	 *
 	 * Defaults to `undefined`
 	 */
@@ -136,11 +135,9 @@ export interface StorageOptions {
 	/**
 	 * Enable dynamic compression of file content.
 	 * This can be a boolean or a list of encodings ordered by priority, `['br', 'gzip']` if `true` is used.
-	 * Activating this option will automatically compress content as brotli or gzip
-	 * if the content is detected as compressible and supported by the client.
+	 * Activates automatic Brotli or gzip compression when content is compressible and supported by the client.
 	 *
-	 * Note that this is highly recommended to use this option only if you can not use pre-compressed options
-	 * like the 'contentEncodingMappings' option from FileSystemStorage.
+	 * Prefer pre-compressed options such as `contentEncodingMappings` when available.
 	 *
 	 * Also when dynamic compression is active, `Content-Length` header will be removed
 	 * and range requests will be disabled as content length is unknown
