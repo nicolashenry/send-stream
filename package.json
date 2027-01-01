@@ -32,8 +32,7 @@
     "@types/supertest": "7.2.1",
     "byteranges": "1.1.0",
     "cross-env": "10.1.0",
-    "eslint": "9.39.5",
-    "eslint-find-rules": "5.0.0",
+    "eslint": "10.17.0",
     "eslint-import-resolver-typescript": "4.4.6",
     "eslint-plugin-import-x": "4.20.5",
     "eslint-plugin-jsdoc": "65.11.0",
@@ -77,8 +76,8 @@
     "test-stop": "cross-env TS_NODE_PROJECT=test/tsconfig.json mocha -b test/*.spec.ts",
     "ci": "npm run build && npm run test && npm run lint && npm run eslint-find-unused-rules",
     "clean-ci": "npm run clean && npm run build && npm run test && npm run lint && npm run eslint-find-unused-rules",
-    "eslint-find-unused-rules": "eslint-find-rules -u eslint.config.mjs --flatConfig --ext .ts",
-    "eslint-deprecated-rules": "eslint-find-rules -d eslint.config.mjs --flatConfig --ext .ts"
+    "eslint-find-unused-rules": "node scripts/eslint-find-rules.mjs unused",
+    "eslint-deprecated-rules": "node scripts/eslint-find-rules.mjs deprecated"
   },
   "main": "dist/src/send-stream.js",
   "typings": "dist/src/send-stream.d.ts",
