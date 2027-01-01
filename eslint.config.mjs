@@ -32,7 +32,7 @@ export default tseslint.config(
         },
 
         parser: tsParser,
-        ecmaVersion: 5,
+        ecmaVersion: 2020,
         sourceType: "module",
 
         parserOptions: {
@@ -43,11 +43,11 @@ export default tseslint.config(
     },
 
     settings: {
-        "import/parsers": {
+        "import-x/parsers": {
             "@typescript-eslint/parser": [".ts", ".d.ts"],
         },
 
-        "import/resolver": {
+        "import-x/resolver": {
             typescript: {
                 alwaysTryTypes: true,
             },
@@ -57,8 +57,8 @@ export default tseslint.config(
             },
         },
 
-        "import/extensions": [".ts", ".d.ts", ".js"],
-        "import/external-module-folders": ["node_modules", "node_modules/@types"],
+        "import-x/extensions": [".ts", ".d.ts", ".js"],
+        "import-x/external-module-folders": ["node_modules", "node_modules/@types"],
     },
 
     rules: {
@@ -875,7 +875,7 @@ export default tseslint.config(
         "import/no-unused-modules": ["warn", {
             missingExports: true,
             unusedExports: true,
-            ignoreExports: ["examples/**/*", "test/**/*"],
+            ignoreExports: ["examples/**/*", "src/send-stream.ts", "test/**/*"],
         }],
 
         "import/no-useless-path-segments": "warn",

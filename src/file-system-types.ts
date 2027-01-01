@@ -62,22 +62,22 @@ export interface GenericFSModule<FileDescriptor> {
 		path: string,
 		flags: number,
 		// eslint-disable-next-line sonarjs/no-reference-error
-		callback: (err: NodeJS.ErrnoException | null, fd: FileDescriptor) => void
+		callback: (err: NodeJS.ErrnoException | null, fd: FileDescriptor) => void,
 	) => void;
 	fstat: (fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void) => void;
 	close: (fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null) => void) => void;
 	createReadStream: (
 		path: string,
-		options: CreateReadStreamOptions<FileDescriptor>
+		options: CreateReadStreamOptions<FileDescriptor>,
 	) => Readable;
 	opendir?: (
 		path: string,
-		callback: (err: NodeJS.ErrnoException | null, dir: Dir) => void
+		callback: (err: NodeJS.ErrnoException | null, dir: Dir) => void,
 	) => void;
 	readdir: (
 		path: string,
 		options: ReadDirectoryOptions,
-		callback: (err: NodeJS.ErrnoException | null, files: Dirent[]) => void
+		callback: (err: NodeJS.ErrnoException | null, files: Dirent[]) => void,
 	) => void;
 }
 

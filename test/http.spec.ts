@@ -2652,8 +2652,7 @@ describe('http', () => {
 							headers,
 						);
 						lastResult = result;
-						// Create a proxy stream without respond method to test the fallback
-						// eslint-disable-next-line sonarjs/no-reference-error
+						/** Create a proxy stream without respond method to test the fallback. */
 						const streamProxy = new Proxy(stream, {
 							get(target, prop: string | symbol) {
 								if (prop === 'respond') {
