@@ -4,6 +4,24 @@ import type { Dir, Stats, Dirent } from 'node:fs';
 import type { StorageOptions } from './types';
 
 /**
+ * Options for reading directory entries
+ */
+export interface ReadDirectoryOptions {
+	withFileTypes: true;
+}
+
+/**
+ * Options for creating a read stream
+ * @template FileDescriptor - file descriptor type
+ */
+export interface CreateReadStreamOptions<FileDescriptor> {
+	fd?: FileDescriptor;
+	start?: number;
+	end?: number;
+	autoClose: boolean;
+}
+
+/**
  * File data with generic file descriptor used by file
  * @template FileDescriptor - file descriptor type
  */
@@ -50,12 +68,7 @@ export interface GenericFSModule<FileDescriptor> {
 	close: (fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null) => void) => void;
 	createReadStream: (
 		path: string,
-		options: {
-			fd?: FileDescriptor;
-			start?: number;
-			end?: number;
-			autoClose: boolean;
-		}
+		options: CreateReadStreamOptions<FileDescriptor>
 	) => Readable;
 	opendir?: (
 		path: string,
@@ -63,7 +76,7 @@ export interface GenericFSModule<FileDescriptor> {
 	) => void;
 	readdir: (
 		path: string,
-		options: { withFileTypes: true },
+		options: ReadDirectoryOptions,
 		callback: (err: NodeJS.ErrnoException | null, files: Dirent[]) => void
 	) => void;
 }
@@ -161,14 +174,28 @@ export interface GenericFileSystemStorageOptions<FileDescriptor> extends Storage
 	onDirectory?: 'serve-index' | 'list-files' | false;
 }
 
-type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
-
 /**
  * FileSystemStorage options
  */
-export type FileSystemStorageOptions = Optional<GenericFileSystemStorageOptions<number>, 'fsModule'>;
+export type FileSystemStorageOptions = Omit<GenericFileSystemStorageOptions<number>, 'fsModule'> & {
+	fsModule?: GenericFSModule<number>;
+};
 
 /**
  * URL encoded path or path parts
  */
 export type FilePath = string | readonly string[];
+
+/**
+ * Parsed file path
+ */
+export interface ParsedFilePath {
+	/**
+	 * Decoded path parts
+	 */
+	pathParts: readonly string[];
+	/**
+	 * Whether the path ended with a slash
+	 */
+	haveTrailingSlash: boolean;
+}
