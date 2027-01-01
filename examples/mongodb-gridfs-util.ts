@@ -42,6 +42,7 @@ async function uploadToGridFS(rootPath: string, directoryPath: string, bucket: G
 		}
 		const etag = `"${ etagStr }"`;
 		const uploadCopy = fs.createReadStream(filepath);
+		const lastModified = new Date(stat.mtimeMs);
 		await promisifiedStreamPipeline(
 			uploadCopy,
 			bucket.openUploadStream(
@@ -53,7 +54,7 @@ async function uploadToGridFS(rootPath: string, directoryPath: string, bucket: G
 						mimeType,
 						mimeTypeCharset,
 						mtimeMs: stat.mtimeMs,
-						lastModified: new Date(stat.mtimeMs).toUTCString(),
+						lastModified: lastModified.toUTCString(),
 						etag,
 					},
 				},
