@@ -8,7 +8,7 @@ import { createBrotliCompress, createGzip, constants as zlibConstants } from 'no
 
 import { create as createContentDisposition } from 'content-disposition';
 import { lookup, charset } from 'mime-types';
-import parseRange from 'range-parser';
+import { combineRanges, parse as parseRange } from 'range-parser';
 import compressible from 'compressible';
 
 import { StreamResponse } from './response';
@@ -402,20 +402,21 @@ export abstract class Storage<Reference, AttachedData> {
 						rangeToUse = new StreamRange(0, size - 1);
 						contentLength = size;
 					} else {
-						const parsedRanges = parseRange(size, rangeHeader, { combine: true });
-						if (parsedRanges === -1) {
-							earlyClose = true;
-							return this.createRangeNotSatisfiableError(isHeadMethod, size, storageInfo);
-						}
-						if (parsedRanges === -2
-							|| parsedRanges.type !== 'bytes'
-							|| parsedRanges.length > maxRanges) {
+						const parsedRanges = parseRange(size, rangeHeader);
+						const invalidRanges = parsedRanges.code === 1 || parsedRanges.code === 3;
+						const ranges = parsedRanges.type === 'bytes' && !invalidRanges
+							? combineRanges(parsedRanges.ranges)
+							: [];
+						if (parsedRanges.type !== 'bytes' || invalidRanges || ranges.length > maxRanges) {
 							rangeToUse = new StreamRange(0, size - 1);
 							contentLength = size;
+						} else if (ranges.length === 0) {
+							earlyClose = true;
+							return this.createRangeNotSatisfiableError(isHeadMethod, size, storageInfo);
 						} else {
 							statusCode = 206;
-							if (parsedRanges.length === 1) {
-								const [singleRange] = parsedRanges;
+							if (ranges.length === 1) {
+								const [singleRange] = ranges;
 								responseHeaders['Content-Range'] = contentRange('bytes', size, singleRange);
 								rangeToUse = new StreamRange(singleRange.start, singleRange.end);
 								contentLength = singleRange.end + 1 - singleRange.start;
@@ -426,7 +427,7 @@ export abstract class Storage<Reference, AttachedData> {
 								rangeToUse = [];
 								contentLength = 0;
 								let first = true;
-								for (const range of parsedRanges) {
+								for (const range of ranges) {
 									let header = `${ first ? '' : '\r\n' }--${ boundary }\r\n`;
 									first = false;
 									if (contentTypeHeader) {

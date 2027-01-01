@@ -516,6 +516,14 @@ describe('http', () => {
 						.expect('Content-Range', 'bytes 1-5/9')
 						.expect(206, '23456');
 				});
+
+				it('should serve satisfiable ranges when other ranges are unsatisfiable', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=1-2,9-50')
+						.expect('Content-Range', 'bytes 1-2/9')
+						.expect(206, '23');
+				});
 			});
 
 			describe('when if-range present', () => {

@@ -3,6 +3,7 @@
   "compilerOptions": {
     "rootDir": ".",
     "outDir": "../dist/test",
+    "skipLibCheck": true,
     "types": ["node", "mocha"]
   },
   "references": [
