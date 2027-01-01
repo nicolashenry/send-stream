@@ -29,7 +29,6 @@ export class MethodNotAllowedStorageError extends StorageError<undefined> {
 	 * Create method not allowed error
 	 * @param message - error message
 	 */
-	// eslint-disable-next-line unicorn/custom-error-definition
 	constructor(message: string) {
 		super(message, undefined);
 		this.name = 'MethodNotAllowedStorageError';
@@ -46,7 +45,6 @@ export class PreconditionFailedStorageError<T> extends StorageError<T> {
 	 * @param message - error message
 	 * @param reference - error storage reference
 	 */
-	// eslint-disable-next-line unicorn/custom-error-definition
 	constructor(message: string, reference: T) {
 		super(message, reference);
 		this.name = 'PreconditionFailedStorageError';
@@ -63,7 +61,6 @@ export class RangeNotSatisfiableStorageError<T> extends StorageError<T> {
 	 * @param message - error message
 	 * @param reference - error storage reference
 	 */
-	// eslint-disable-next-line unicorn/custom-error-definition
 	constructor(message: string, reference: T) {
 		super(message, reference);
 		this.name = 'RangeNotSatisfiableStorageError';

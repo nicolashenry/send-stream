@@ -90,11 +90,11 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 						},
 					) => {
 						if (!fd) {
-							const range = start !== undefined && end !== undefined ? { start, end } : {};
+							const range = start === undefined || end === undefined ? {} : { start, end };
 							return createReadStream(path, { ...range, autoClose });
 						}
 						if (typeof fd === 'number') {
-							const range = start !== undefined && end !== undefined ? { start, end } : {};
+							const range = start === undefined || end === undefined ? {} : { start, end };
 							return createReadStream(path, { fd, ...range, autoClose });
 						}
 						const rangeStart = start ?? 0;
@@ -186,10 +186,7 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 
 	override createEtag(storageInfo: StorageInfo<GenericFileData<CachedFileDescriptor>>) {
 		const { attachedData: { fd } } = storageInfo;
-		if (typeof fd === 'number') {
-			return super.createEtag(storageInfo);
-		}
-		return fd.etag;
+		return typeof fd === 'number' ? super.createEtag(storageInfo) : fd.etag;
 	}
 }
 

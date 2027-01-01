@@ -135,11 +135,7 @@ function isStrongEtag(etag: string) {
  * @returns opaque etag
  */
 function opaqueEtag(etag: string) {
-	if (isWeakEtag(etag)) {
-		return etag.slice(2);
-	}
-
-	return etag;
+	return isWeakEtag(etag) ? etag.slice(2) : etag;
 }
 
 /**
@@ -182,7 +178,7 @@ export function isRangeFresh(
 
 	// If-Range as etag
 	if (isStrongEtag(ifRange)) {
-		return etag ? ifRange === etag : false;
+		return Boolean(etag) && ifRange === etag;
 	}
 
 	// If-Range as modified date
@@ -338,10 +334,10 @@ export function getFreshStatus(
 				: 412;
 		}
 	} else if (
-		ifModifiedSince
+		isGetOrHead
+		&& ifModifiedSince
 		&& lastModified
 		&& Date.parse(lastModified) <= Date.parse(ifModifiedSince)
-		&& isGetOrHead
 	) {
 		return 304;
 	}

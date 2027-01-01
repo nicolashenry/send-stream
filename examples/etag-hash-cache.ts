@@ -81,10 +81,8 @@ class EtagHashCacheStorage extends FileSystemStorage {
 	override createEtag(storageInfo: StorageInfo<FileData>) {
 		const cached = this.etagCache.get(storageInfo.attachedData.resolvedPath);
 		// recalculate hash if file seems to have been modified
-		if (cached) {
-			return cached;
-		}
-		return super.createEtag(storageInfo);
+		// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty entries recalculate.
+		return cached || super.createEtag(storageInfo);
 	}
 }
 

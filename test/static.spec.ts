@@ -1,6 +1,6 @@
 import { notStrictEqual, ok, strictEqual } from 'node:assert';
 import { once } from 'node:events';
-import type { IncomingMessage, Server, ServerResponse } from 'node:http';
+import type { Server } from 'node:http';
 import { createServer } from 'node:http';
 import { join } from 'node:path';
 
@@ -17,19 +17,12 @@ describe('static', () => {
 	let lastResult: StreamResponse<unknown> | true | undefined;
 
 	async function createTestServer(
-		dir?: string,
 		opts?: PrepareResponseOptions & FileSystemStorageOptions,
-		fn?: (req: IncomingMessage, res: ServerResponse) => void,
 	) {
-		const direct = dir ?? fixtures;
-
-		const storage = new FileSystemStorage(direct, opts);
+		const storage = new FileSystemStorage(fixtures, opts);
 
 		const server = createServer((req, res) => {
 			(async () => {
-				if (fn) {
-					fn(req, res);
-				}
 				// eslint-disable-next-line @typescript-eslint/no-non-null-assertion
 				let result = await storage.prepareResponse(req.url!, req, opts);
 				lastResult = result;
@@ -187,7 +180,7 @@ describe('static', () => {
 			describe('when false', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, { maxRanges: 0 });
+					server = await createTestServer({ maxRanges: 0 });
 				});
 				after(done => {
 					server.close(done);
@@ -212,7 +205,7 @@ describe('static', () => {
 			describe('when true', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, { maxRanges: 1 });
+					server = await createTestServer({ maxRanges: 1 });
 				});
 				after(done => {
 					server.close(done);
@@ -239,7 +232,7 @@ describe('static', () => {
 			describe('when false', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, { cacheControl: false });
+					server = await createTestServer({ cacheControl: false });
 				});
 				after(done => {
 					server.close(done);
@@ -255,7 +248,7 @@ describe('static', () => {
 			describe('when true', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, { cacheControl: 'public, max-age=0' });
+					server = await createTestServer({ cacheControl: 'public, max-age=0' });
 				});
 				after(done => {
 					server.close(done);
@@ -273,7 +266,7 @@ describe('static', () => {
 			describe('when false', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, {});
+					server = await createTestServer({});
 				});
 				after(done => {
 					server.close(done);
@@ -305,7 +298,7 @@ describe('static', () => {
 		describe('hidden files', () => {
 			let server: Server;
 			before(async () => {
-				server = await createTestServer(fixtures, { ignorePattern: false });
+				server = await createTestServer({ ignorePattern: false });
 			});
 			after(done => {
 				server.close(done);
@@ -321,7 +314,7 @@ describe('static', () => {
 			describe('when false', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, { lastModified: false });
+					server = await createTestServer({ lastModified: false });
 				});
 				after(done => {
 					server.close(done);
@@ -337,7 +330,7 @@ describe('static', () => {
 			describe('when true', () => {
 				let server: Server;
 				before(async () => {
-					server = await createTestServer(fixtures, {});
+					server = await createTestServer({});
 				});
 				after(done => {
 					server.close(done);
@@ -354,7 +347,7 @@ describe('static', () => {
 		describe('when traversing past root', () => {
 			let server: Server;
 			before(async () => {
-				server = await createTestServer(fixtures, {});
+				server = await createTestServer({});
 			});
 			after(done => {
 				server.close(done);

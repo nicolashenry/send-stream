@@ -98,10 +98,11 @@ export abstract class Storage<Reference, AttachedData> {
 		this.mimeTypeLookup = opts.mimeTypeLookup ?? lookup;
 		this.mimeTypeDefaultCharset = opts.mimeTypeDefaultCharset ?? charset;
 		if (opts.dynamicCompression) {
-			const encodingPreferences: Map<string, { order: number }>
-				= opts.dynamicCompression === true
-					? new Map([['br', { order: 0 }], ['gzip', { order: 1 }], ['identity', { order: 2 }]])
-					: new Map(opts.dynamicCompression.map((name, order) => [name, { order }]));
+			const encodingPreferences = new Map<string, { order: number }>(
+				opts.dynamicCompression === true
+					? [['br', { order: 0 }], ['gzip', { order: 1 }], ['identity', { order: 2 }]]
+					: opts.dynamicCompression.map((name, order) => [name, { order }]),
+			);
 			let identityEncodingPreference = encodingPreferences.get('identity');
 			if (!identityEncodingPreference) {
 				identityEncodingPreference = { order: encodingPreferences.size };
@@ -129,10 +130,7 @@ export abstract class Storage<Reference, AttachedData> {
 			return lastModified;
 		}
 		const { mtimeMs } = storageInfo;
-		if (mtimeMs === undefined) {
-			return false;
-		}
-		return millisecondsToUTCString(mtimeMs);
+		return mtimeMs === undefined ? false : millisecondsToUTCString(mtimeMs);
 	}
 
 	/**
@@ -160,10 +158,8 @@ export abstract class Storage<Reference, AttachedData> {
 	 */
 	createCacheControl(storageInfo: StorageInfo<AttachedData>): string | false {
 		const { cacheControl } = storageInfo;
-		if (cacheControl) {
-			return cacheControl;
-		}
-		return 'public, max-age=0';
+		// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty values use the default header.
+		return cacheControl || 'public, max-age=0';
 	}
 
 	/**
@@ -181,10 +177,7 @@ export abstract class Storage<Reference, AttachedData> {
 			return this.defaultMimeType;
 		}
 		const type = this.mimeTypeLookup(fileName);
-		if (!type) {
-			return this.defaultMimeType;
-		}
-		return type;
+		return type || this.defaultMimeType;
 	}
 
 	/**
@@ -194,10 +187,8 @@ export abstract class Storage<Reference, AttachedData> {
 	 * @returns charset
 	 */
 	createMimeTypeCharset(storageInfo: StorageInfo<AttachedData>, mimeType: string): string | false {
-		if (storageInfo.mimeTypeCharset) {
-			return storageInfo.mimeTypeCharset;
-		}
-		return this.mimeTypeDefaultCharset(mimeType);
+		// eslint-disable-next-line @typescript-eslint/prefer-nullish-coalescing -- Empty strings use the default.
+		return storageInfo.mimeTypeCharset || this.mimeTypeDefaultCharset(mimeType);
 	}
 
 	/**
@@ -206,11 +197,8 @@ export abstract class Storage<Reference, AttachedData> {
 	 * @returns content-disposition header type
 	 */
 	createContentDispositionType(storageInfo: StorageInfo<AttachedData>): 'inline' | 'attachment' | undefined {
-		const { contentDispositionType } = storageInfo;
-		if (contentDispositionType) {
-			return contentDispositionType;
-		}
-		return 'inline';
+		const { contentDispositionType = 'inline' } = storageInfo;
+		return contentDispositionType;
 	}
 
 	/**
@@ -287,9 +275,9 @@ export abstract class Storage<Reference, AttachedData> {
 			}
 			const { dynamicCompression, dynamicCompressionMinLength } = this;
 			if (
-				dynamicCompression
+				mimeType
+				&& dynamicCompression
 				&& !storageInfo.contentEncoding
-				&& mimeType
 				&& this.mimeTypeCompressible(mimeType)
 				&& (storageInfo.size === undefined || storageInfo.size > dynamicCompressionMinLength)
 			) {
@@ -388,7 +376,7 @@ export abstract class Storage<Reference, AttachedData> {
 				rangeToUse = undefined;
 			} else {
 				const { maxRanges } = this;
-				if (maxRanges <= 0 || fullResponse || !isGetOrHead || dynamicContentEncoding) {
+				if (!isGetOrHead || fullResponse || dynamicContentEncoding || maxRanges <= 0) {
 					responseHeaders['Accept-Ranges'] = 'none';
 					rangeToUse = new StreamRange(0, size - 1);
 					contentLength = size;
@@ -396,18 +384,15 @@ export abstract class Storage<Reference, AttachedData> {
 					responseHeaders['Accept-Ranges'] = 'bytes';
 					const { range: rangeHeader } = requestHeaders;
 					if (
-						!rangeHeader
-						|| !isRangeFresh(requestHeaders, etag, lastModified)
+						rangeHeader
+						&& isRangeFresh(requestHeaders, etag, lastModified)
 					) {
-						rangeToUse = new StreamRange(0, size - 1);
-						contentLength = size;
-					} else {
 						const parsedRanges = parseRange(size, rangeHeader);
 						const invalidRanges = parsedRanges.code === 1 || parsedRanges.code === 3;
-						const ranges = parsedRanges.type === 'bytes' && !invalidRanges
+						const ranges = !invalidRanges && parsedRanges.type === 'bytes'
 							? combineRanges(parsedRanges.ranges)
 							: [];
-						if (parsedRanges.type !== 'bytes' || invalidRanges || ranges.length > maxRanges) {
+						if (invalidRanges || parsedRanges.type !== 'bytes' || ranges.length > maxRanges) {
 							rangeToUse = new StreamRange(0, size - 1);
 							contentLength = size;
 						} else if (ranges.length === 0) {
@@ -444,6 +429,9 @@ export abstract class Storage<Reference, AttachedData> {
 								contentLength += footerBuffer.byteLength;
 							}
 						}
+					} else {
+						rangeToUse = new StreamRange(0, size - 1);
+						contentLength = size;
 					}
 				}
 				if (!dynamicContentEncoding) {
@@ -467,16 +455,13 @@ export abstract class Storage<Reference, AttachedData> {
 				const si = storageInfo;
 				stream = new MultiStream(
 					rangeToUse,
-					range => {
-						if (range instanceof StreamRange) {
-							return this.createReadableStream(
-								si,
-								range,
-								false,
-							);
-						}
-						return new BufferStream(range);
-					},
+					range => range instanceof StreamRange
+						? this.createReadableStream(
+							si,
+							range,
+							false,
+						)
+						: new BufferStream(range),
 					async () => this.close(si),
 				);
 			}
@@ -530,7 +515,7 @@ export abstract class Storage<Reference, AttachedData> {
 	 * @returns compressed stream
 	 * @throws if content encoding is not supported
 	 */
-	createCompressedStream(stream: Readable, contentEncoding: string, expectedSize?: number): Readable {
+	createCompressedStream(stream: Readable, contentEncoding: string, expectedSize = 0): Readable {
 		switch (contentEncoding) {
 			case 'br': {
 				const res = pipeline(
@@ -539,7 +524,7 @@ export abstract class Storage<Reference, AttachedData> {
 						params: {
 							[zlibConstants.BROTLI_PARAM_MODE]: zlibConstants.BROTLI_MODE_TEXT,
 							[zlibConstants.BROTLI_PARAM_QUALITY]: 4,
-							[zlibConstants.BROTLI_PARAM_SIZE_HINT]: expectedSize ?? 0,
+							[zlibConstants.BROTLI_PARAM_SIZE_HINT]: expectedSize,
 						},
 					}),
 					_err => {
