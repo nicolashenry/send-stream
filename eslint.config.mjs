@@ -62,6 +62,8 @@ export default tseslint.config(
     },
 
     rules: {
+        ...unicorn.configs.recommended.rules,
+
         "@typescript-eslint/adjacent-overload-signatures": "warn",
         "@typescript-eslint/array-type": "warn",
         "@typescript-eslint/await-thenable": "warn",
@@ -977,6 +979,7 @@ export default tseslint.config(
             ignore: ["^.*[eE]rr.*$"],
         }],
         "unicorn/consistent-assert": "warn",
+        "unicorn/consistent-boolean-name": "off", // Public APIs use established names such as `autoClose`.
         "unicorn/consistent-compound-words": "warn",
         "unicorn/consistent-date-clone": "warn",
         "unicorn/consistent-destructuring": "warn",
@@ -1031,6 +1034,7 @@ export default tseslint.config(
         "unicorn/no-magic-array-flat-depth": "warn",
         "unicorn/no-manually-wrapped-comments": "warn",
         "unicorn/no-named-default": "warn",
+        "unicorn/name-replacements": "off", // Common Node names such as `req`, `res`, and `buf` are intentional.
         "unicorn/no-new-array": "warn",
         "unicorn/no-nested-ternary": "off",
         "unicorn/no-negated-condition": "warn",
@@ -1597,5 +1601,6 @@ export default tseslint.config(
     },
     rules: {
         "@typescript-eslint/require-types-exports": "off",
+        "unicorn/prefer-options-parameter": "off", // Test wrappers share the same framework-neutral positional API.
     },
 });

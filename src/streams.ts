@@ -75,9 +75,7 @@ export class MultiStream extends PassThrough {
 			.catch((closeError: unknown) => {
 				// eslint-disable-next-line no-underscore-dangle
 				super._destroy(
-					error
-						? new Error(`${ String(error) }\nthen\n${ String(closeError) }`)
-						: new Error(String(closeError)),
+					new Error(error ? `${ String(error) }\nthen\n${ String(closeError) }` : String(closeError)),
 					callback,
 				);
 			});

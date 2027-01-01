@@ -120,7 +120,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 		opts: GenericFileSystemStorageOptions<FileDescriptor>,
 	) {
 		super(opts);
-		const { contentEncodingMappings, ignorePattern, onDirectory, fsModule } = opts;
+		const { contentEncodingMappings, ignorePattern, onDirectory = false, fsModule } = opts;
 		this.root = root;
 		this.contentEncodingMappings = contentEncodingMappings
 			? contentEncodingMappings.map(encodingConfig => {
@@ -143,7 +143,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			: ignorePattern === false || ignorePattern instanceof RegExp
 				? ignorePattern
 				: new RegExp(ignorePattern, 'u');
-		this.onDirectory = onDirectory ?? false;
+		this.onDirectory = onDirectory;
 		this.fsOpen = promisify(fsModule.open);
 		this.fsFstat = promisify(fsModule.fstat);
 		this.fsClose = promisify(fsModule.close);
@@ -229,7 +229,9 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			);
 		}
 
-		/** ignored files */
+		/**
+		 * Ignored files
+		 */
 		const { ignorePattern } = this;
 		if (ignorePattern && pathParts.some(v => ignorePattern.test(v))) {
 			throw new IgnoredFileError(

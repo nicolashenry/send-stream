@@ -2657,7 +2657,9 @@ describe('http', () => {
 							headers,
 						);
 						lastResult = result;
-						/** Create a proxy stream without respond method to test the fallback. */
+						/**
+						 * Create a proxy stream without respond method to test the fallback.
+						 */
 						const streamProxy = new Proxy(stream, {
 							get(target, prop: string | symbol) {
 								if (prop === 'respond') {
