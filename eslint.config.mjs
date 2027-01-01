@@ -1380,6 +1380,7 @@ export default tseslint.config(
         "sonarjs/jsx-no-leaked-render": "off",
         "sonarjs/label-position": "warn",
         "sonarjs/link-with-target-blank": "warn",
+        "sonarjs/links-identical-texts-different-targets": "off",
         "sonarjs/max-lines": "off",
         "sonarjs/max-lines-per-function": "off",
         "sonarjs/max-switch-cases": "warn",
@@ -1423,7 +1424,7 @@ export default tseslint.config(
         "sonarjs/no-empty-collection": "warn",
         "sonarjs/no-empty-group": "warn",
         "sonarjs/no-empty-parameterized-test-dataset": "off",
-        "sonarjs/no-empty-test-file": "warn",
+        "sonarjs/no-empty-test-file": "off",
         "sonarjs/no-empty-test-title": "warn",
         "sonarjs/no-equals-in-for-termination": "warn",
         "sonarjs/no-exclusive-tests": "warn",
@@ -1602,5 +1603,11 @@ export default tseslint.config(
     rules: {
         "@typescript-eslint/require-types-exports": "off",
         "unicorn/prefer-options-parameter": "off", // Test wrappers share the same framework-neutral positional API.
+    },
+},
+{
+    files: ["test/**/*.spec.ts"],
+    rules: {
+        "sonarjs/no-empty-test-file": "warn",
     },
 });
