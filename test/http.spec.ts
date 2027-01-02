@@ -2330,10 +2330,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2343,10 +2345,12 @@ describe('http', () => {
 						return;
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
 				});
 
 				req.setEncoding('utf8');
@@ -2360,13 +2364,15 @@ describe('http', () => {
 						done(new Error(`body received ${ JSON.stringify(data) } does not equals "tobi"`));
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						for (const session of sessions) {
-							session.destroy();
-						}
-						done();
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					for (const session of sessions) {
+						session.destroy();
+					}
+					done();
 				});
 				req.end();
 			});
@@ -2417,10 +2423,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2430,10 +2438,12 @@ describe('http', () => {
 						return;
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
 				});
 
 				req.setEncoding('utf8');
@@ -2447,13 +2457,15 @@ describe('http', () => {
 						done(new Error(`body received ${ JSON.stringify(data) } does not equals "tobi"`));
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						for (const session of sessions) {
-							session.destroy();
-						}
-						done();
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					for (const session of sessions) {
+						session.destroy();
+					}
+					done();
 				});
 				req.end();
 			});
@@ -2510,10 +2522,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2595,10 +2609,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2608,10 +2624,12 @@ describe('http', () => {
 						return;
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
 				});
 
 				req.on('error', () => {
@@ -2632,10 +2650,12 @@ describe('http', () => {
 				});
 				req.on('end', () => {
 					client.close();
-					if (data !== '' && !hasError) {
-						hasError = true;
-						done(new Error(`body received ${ JSON.stringify(data) } does not equals "tobi"`));
+					if (data === '' || hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`body received ${ JSON.stringify(data) } does not equals "tobi"`));
 				});
 				req.end();
 			});
@@ -2707,10 +2727,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2720,10 +2742,12 @@ describe('http', () => {
 						return;
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`status received ${ headers[':status'] ?? '<no status>' } does not equals 200`));
 				});
 
 				req.setEncoding('utf8');
@@ -2737,13 +2761,15 @@ describe('http', () => {
 						done(new Error(`body received ${ JSON.stringify(data) } does not equals "tobi"`));
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						for (const session of sessions) {
-							session.destroy();
-						}
-						done();
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					for (const session of sessions) {
+						session.destroy();
+					}
+					done();
 				});
 				req.end();
 			});
@@ -2802,10 +2828,12 @@ describe('http', () => {
 				let hasError = false;
 				client.on('error', err => {
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(err);
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(err);
 				});
 
 				const req = client.request({ ':path': '/name.txt' });
@@ -2815,10 +2843,12 @@ describe('http', () => {
 						return;
 					}
 					client.close();
-					if (!hasError) {
-						hasError = true;
-						done(new Error(`status received ${ headers[':status'] ?? 'no status' } does not equals 500`));
+					if (hasError) {
+						return;
 					}
+
+					hasError = true;
+					done(new Error(`status received ${ headers[':status'] ?? 'no status' } does not equals 500`));
 				});
 
 				req.setEncoding('utf8');
@@ -2828,10 +2858,12 @@ describe('http', () => {
 				});
 				req.on('end', () => {
 					client.close();
-					if (!hasError && data !== '') {
-						hasError = true;
-						done();
+					if (hasError || data === '') {
+						return;
 					}
+
+					hasError = true;
+					done();
 				});
 				req.end();
 			});

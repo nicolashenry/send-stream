@@ -1,5 +1,18 @@
 {
-  "extends": "@istanbuljs/nyc-config-typescript",
+  "parserPlugins": [
+    "asyncGenerators",
+    "bigInt",
+    "classProperties",
+    "classPrivateProperties",
+    "classPrivateMethods",
+    "dynamicImport",
+    "importMeta",
+    "numericSeparator",
+    "objectRestSpread",
+    "optionalCatchBinding",
+    "topLevelAwait",
+    "typescript"
+  ],
   "include": [
     "src/*.ts"
   ],

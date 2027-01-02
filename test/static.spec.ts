@@ -41,10 +41,12 @@ describe('static', () => {
 				await result.send(res);
 			})().catch((err: unknown) => {
 				console.error(err);
-				if (!res.headersSent) {
-					res.statusCode = 500;
-					res.end('Internal Server Error');
+				if (res.headersSent) {
+					return;
 				}
+
+				res.statusCode = 500;
+				res.end('Internal Server Error');
 			});
 		});
 
