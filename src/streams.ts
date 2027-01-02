@@ -75,9 +75,7 @@ export class MultiStream extends PassThrough {
 			.catch((closeError: unknown) => {
 				// eslint-disable-next-line no-underscore-dangle
 				super._destroy(
-					error
-						? new Error(`${ String(error) }\nthen\n${ String(closeError) }`)
-						: new Error(String(closeError)),
+					new Error(error ? `${ String(error) }\nthen\n${ String(closeError) }` : String(closeError)),
 					callback,
 				);
 			});
@@ -96,7 +94,7 @@ export class MultiStream extends PassThrough {
 		const listenerMap = new Map<string, (() => void) | ((err: Error) => void)>();
 
 		const onClose = () => {
-			for (const [eventType, listener] of listenerMap.entries()) {
+			for (const [eventType, listener] of listenerMap) {
 				stream.off(eventType, listener);
 			}
 		};

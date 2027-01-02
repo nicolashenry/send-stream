@@ -38,13 +38,13 @@ export interface PrepareResponseOptions {
 	 */
 	etag?: string | false;
 	/**
-	 * Custom mime type for content-type header, overrides storage value
+	 * Custom MIME type for content-type header, overrides storage value
 	 *
 	 * `false` to remove header
 	 */
 	mimeType?: string | false;
 	/**
-	 * Custom mime type charset value, overrides storage value
+	 * Custom MIME type charset value, overrides storage value
 	 *
 	 * `false` to remove charset
 	 */
@@ -62,14 +62,13 @@ export interface PrepareResponseOptions {
 	 */
 	contentDispositionFilename?: string | false;
 	/**
-	 * Status code that will be returned in stream response
-	 * Setting this will disable conditional GET and partial responses for this request
+	 * HTTP status for the response. Setting it disables conditional GET and partial responses for this request.
 	 *
 	 * Defaults to `undefined`
 	 */
 	statusCode?: number;
 	/**
-	 * By default GET and HEAD are the only allowed http methods, set this parameter to change allowed methods
+	 * By default GET and HEAD are the only allowed HTTP methods, set this parameter to change allowed methods
 	 *
 	 * Defaults to `['GET', 'HEAD']`
 	 */
@@ -93,7 +92,7 @@ export interface SendOptions {
  */
 export type StorageSendOptions = PrepareResponseOptions & SendOptions;
 
-interface AcceptEncodingHeader {
+export interface AcceptEncodingHeader {
 	// eslint-disable-next-line @typescript-eslint/naming-convention
 	'accept-encoding'?: string | undefined;
 }
@@ -108,12 +107,12 @@ export type StorageRequestHeaders = (IncomingHttpHeaders | Http2IncomingHttpHead
  */
 export interface StorageOptions {
 	/**
-	 * Function used to determine mime type from filename
+	 * Function used to determine MIME type from filename
 	 * `lookup` function from `mime-types` module will be used by default
 	 */
 	mimeTypeLookup?: (filename: string) => string | false;
 	/**
-	 * Function used to determine default charset from mime type
+	 * Function used to determine default charset from MIME type
 	 * `charset` function from `mime-types` module will be used by default
 	 */
 	mimeTypeDefaultCharset?: (type: string) => string | false;
@@ -136,11 +135,9 @@ export interface StorageOptions {
 	/**
 	 * Enable dynamic compression of file content.
 	 * This can be a boolean or a list of encodings ordered by priority, `['br', 'gzip']` if `true` is used.
-	 * Activating this option will automatically compress content as brotli or gzip
-	 * if the content is detected as compressible and supported by the client.
+	 * Activates automatic Brotli or gzip compression when content is compressible and supported by the client.
 	 *
-	 * Note that this is highly recommended to use this option only if you can not use pre-compressed options
-	 * like the 'contentEncodingMappings' option from FileSystemStorage.
+	 * Prefer pre-compressed options such as `contentEncodingMappings` when available.
 	 *
 	 * Also when dynamic compression is active, `Content-Length` header will be removed
 	 * and range requests will be disabled as content length is unknown
@@ -191,11 +188,11 @@ export interface StorageInfo<AttachedData> {
 	 */
 	contentEncoding?: string | undefined;
 	/**
-	 * Mime type
+	 * MIME type
 	 */
 	mimeType?: string | undefined;
 	/**
-	 * Mime type charset
+	 * MIME type charset
 	 */
 	mimeTypeCharset?: string | undefined;
 	/**

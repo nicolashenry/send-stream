@@ -4,6 +4,24 @@ import type { Dir, Stats, Dirent } from 'node:fs';
 import type { StorageOptions } from './types';
 
 /**
+ * Options for reading directory entries
+ */
+export interface ReadDirectoryOptions {
+	withFileTypes: true;
+}
+
+/**
+ * Options for creating a read stream
+ * @template FileDescriptor - file descriptor type
+ */
+export interface CreateReadStreamOptions<FileDescriptor> {
+	fd?: FileDescriptor;
+	start?: number;
+	end?: number;
+	autoClose: boolean;
+}
+
+/**
  * File data with generic file descriptor used by file
  * @template FileDescriptor - file descriptor type
  */
@@ -44,27 +62,22 @@ export interface GenericFSModule<FileDescriptor> {
 		path: string,
 		flags: number,
 		// eslint-disable-next-line sonarjs/no-reference-error
-		callback: (err: NodeJS.ErrnoException | null, fd: FileDescriptor) => void
+		callback: (err: NodeJS.ErrnoException | null, fd: FileDescriptor) => void,
 	) => void;
 	fstat: (fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null, stats: Stats) => void) => void;
 	close: (fd: FileDescriptor, callback: (err: NodeJS.ErrnoException | null) => void) => void;
 	createReadStream: (
 		path: string,
-		options: {
-			fd?: FileDescriptor;
-			start?: number;
-			end?: number;
-			autoClose: boolean;
-		}
+		options: CreateReadStreamOptions<FileDescriptor>,
 	) => Readable;
 	opendir?: (
 		path: string,
-		callback: (err: NodeJS.ErrnoException | null, dir: Dir) => void
+		callback: (err: NodeJS.ErrnoException | null, dir: Dir) => void,
 	) => void;
 	readdir: (
 		path: string,
-		options: { withFileTypes: true },
-		callback: (err: NodeJS.ErrnoException | null, files: Dirent[]) => void
+		options: ReadDirectoryOptions,
+		callback: (err: NodeJS.ErrnoException | null, files: Dirent[]) => void,
 	) => void;
 }
 
@@ -139,7 +152,7 @@ export interface RegexpContentEncodingMapping {
  */
 export interface GenericFileSystemStorageOptions<FileDescriptor> extends StorageOptions {
 	/**
-	 * Content encoding mapping, e.g. [{ matcher: /^(.+\\.json)$/, encodings: [{ name: 'gzip', path: '$1.gz' }] }]
+	 * Content encoding mapping, e.g. [{ matcher: /^(.+\\.JSON)$/, encodings: [{ name: 'gzip', path: '$1.gz' }] }]
 	 */
 	contentEncodingMappings?: readonly ContentEncodingMapping[];
 	/**
@@ -161,14 +174,28 @@ export interface GenericFileSystemStorageOptions<FileDescriptor> extends Storage
 	onDirectory?: 'serve-index' | 'list-files' | false;
 }
 
-type Optional<T, K extends keyof T> = Pick<Partial<T>, K> & Omit<T, K>;
-
 /**
  * FileSystemStorage options
  */
-export type FileSystemStorageOptions = Optional<GenericFileSystemStorageOptions<number>, 'fsModule'>;
+export type FileSystemStorageOptions = Omit<GenericFileSystemStorageOptions<number>, 'fsModule'> & {
+	fsModule?: GenericFSModule<number>;
+};
 
 /**
  * URL encoded path or path parts
  */
 export type FilePath = string | readonly string[];
+
+/**
+ * Parsed file path
+ */
+export interface ParsedFilePath {
+	/**
+	 * Decoded path parts
+	 */
+	pathParts: readonly string[];
+	/**
+	 * Whether the path ended with a slash
+	 */
+	haveTrailingSlash: boolean;
+}

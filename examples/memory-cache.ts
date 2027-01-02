@@ -60,7 +60,7 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 								callback(null, cache);
 							})
 							.catch((err: unknown) => {
-								callback(err instanceof Error ? err : new Error(String(err)), Number.NaN);
+								callback(err instanceof Error ? err : new Error(String(err)), NaN);
 							});
 					},
 					fstat: (
@@ -90,14 +90,12 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 						},
 					) => {
 						if (!fd) {
-							return start !== undefined && end !== undefined
-								? createReadStream(path, { start, end, autoClose })
-								: createReadStream(path, { autoClose });
+							const range = start === undefined || end === undefined ? {} : { start, end };
+							return createReadStream(path, { ...range, autoClose });
 						}
 						if (typeof fd === 'number') {
-							return start !== undefined && end !== undefined
-								? createReadStream(path, { fd, start, end, autoClose })
-								: createReadStream(path, { fd, autoClose });
+							const range = start === undefined || end === undefined ? {} : { start, end };
+							return createReadStream(path, { fd, ...range, autoClose });
 						}
 						const rangeStart = start ?? 0;
 						const rangeEnd = end ?? fd.size - 1;
@@ -142,7 +140,11 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 		const files = await opendir(dir);
 		for await (const file of files) {
 			const filePath = join(dir, file.name);
-			await (file.isDirectory() ? this.addAllFilesInCache(filePath) : this.addFileInCache(filePath));
+			if (file.isDirectory()) {
+				await this.addAllFilesInCache(filePath);
+			} else {
+				await this.addFileInCache(filePath);
+			}
 		}
 	}
 
@@ -184,10 +186,7 @@ class FullCacheStorage extends GenericFileSystemStorage<CachedFileDescriptor> {
 
 	override createEtag(storageInfo: StorageInfo<GenericFileData<CachedFileDescriptor>>) {
 		const { attachedData: { fd } } = storageInfo;
-		if (typeof fd === 'number') {
-			return super.createEtag(storageInfo);
-		}
-		return fd.etag;
+		return typeof fd === 'number' ? super.createEtag(storageInfo) : fd.etag;
 	}
 }
 

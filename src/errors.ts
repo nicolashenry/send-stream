@@ -13,6 +13,7 @@ export class StorageError<T> extends Error {
 	 * @param message - error message
 	 * @param reference - error storage reference
 	 */
+	// eslint-disable-next-line unicorn/custom-error-definition
 	constructor(message: string, reference: T) {
 		super(message);
 		this.name = 'StorageError';

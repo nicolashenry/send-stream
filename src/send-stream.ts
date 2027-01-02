@@ -15,6 +15,7 @@ export type {
 	PrepareResponseOptions,
 	SendOptions,
 	StorageSendOptions,
+	AcceptEncodingHeader,
 	StorageRequestHeaders,
 	StorageOptions,
 	StorageInfo,
@@ -32,6 +33,8 @@ export type {
 	FileData,
 	GenericFSModule,
 	FSModule,
+	CreateReadStreamOptions,
+	ReadDirectoryOptions,
 	ContentEncodingPath,
 	ContentEncodingMapping,
 	ContentEncodingPreference,
@@ -39,6 +42,7 @@ export type {
 	GenericFileSystemStorageOptions,
 	FileSystemStorageOptions,
 	FilePath,
+	ParsedFilePath,
 } from './file-system-types';
 export {
 	FileSystemStorageError,

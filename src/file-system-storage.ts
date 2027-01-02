@@ -18,6 +18,8 @@ import type {
 	GenericFileSystemStorageOptions,
 	GenericFileData,
 	GenericFSModule,
+	ReadDirectoryOptions,
+	ParsedFilePath,
 } from './file-system-types';
 import {
 	MalformedPathError,
@@ -41,8 +43,8 @@ export function escapeHTMLInPath(path: string): string {
 	return path.replace(/&/ug, '&amp;');
 }
 
-// eslint-disable-next-line no-control-regex, @typescript-eslint/no-inferrable-types
-export const FORBIDDEN_CHARACTERS: RegExp = /[/?<>\\*|":\u0000-\u001F\u0080-\u009F]/u;
+// eslint-disable-next-line no-control-regex
+export const FORBIDDEN_CHARACTERS = /[/?<>\\*|":\u{0}-\u{1F}\u{80}-\u{9F}]/u;
 
 /**
  * File system storage
@@ -101,7 +103,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 	/**
 	 * fs.readdir function
 	 */
-	readonly fsReaddir: (path: string, options: { withFileTypes: true }) => Promise<Dirent[]>;
+	readonly fsReaddir: (path: string, options: ReadDirectoryOptions) => Promise<Dirent[]>;
 
 	/**
 	 * fs.constants constants
@@ -118,7 +120,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 		opts: GenericFileSystemStorageOptions<FileDescriptor>,
 	) {
 		super(opts);
-		const { contentEncodingMappings, ignorePattern, onDirectory, fsModule } = opts;
+		const { contentEncodingMappings, ignorePattern, onDirectory = false, fsModule } = opts;
 		this.root = root;
 		this.contentEncodingMappings = contentEncodingMappings
 			? contentEncodingMappings.map(encodingConfig => {
@@ -141,7 +143,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			: ignorePattern === false || ignorePattern instanceof RegExp
 				? ignorePattern
 				: new RegExp(ignorePattern, 'u');
-		this.onDirectory = onDirectory ?? false;
+		this.onDirectory = onDirectory;
 		this.fsOpen = promisify(fsModule.open);
 		this.fsFstat = promisify(fsModule.fstat);
 		this.fsClose = promisify(fsModule.close);
@@ -152,12 +154,12 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 	}
 
 	/**
-	 * Parse and check url encoded path or path array
-	 * @param path - url encoded path or path array to be accessed from root
+	 * Parse and check URL encoded path or path array
+	 * @param path - URL encoded path or path array to be accessed from root
 	 * @returns path array
 	 * @throws when the path can not be parsed
 	 */
-	parsePath(path: FilePath): { pathParts: readonly string[]; haveTrailingSlash: boolean } {
+	parsePath(path: FilePath): ParsedFilePath {
 		let pathParts;
 
 		if (typeof path === 'string') {
@@ -227,7 +229,9 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			);
 		}
 
-		/** ignored files */
+		/**
+		 * Ignored files
+		 */
 		const { ignorePattern } = this;
 		if (ignorePattern && pathParts.some(v => ignorePattern.test(v))) {
 			throw new IgnoredFileError(
@@ -342,6 +346,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 				for (const [acceptableEncodingName, { path: acceptableEncodingPath }] of acceptableEncodings) {
 					const encodedPath = resolvedPath.replace(
 						matcher,
+						// eslint-disable-next-line unicorn/no-unsafe-string-replacement
 						acceptableEncodingPath,
 					);
 					// eslint-disable-next-line no-await-in-loop
@@ -422,7 +427,8 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 						contentDispositionType: undefined,
 						contentDispositionFilename: undefined,
 					};
-				} else if (haveTrailingSlash) {
+				}
+				if (haveTrailingSlash) {
 					throw new TrailingSlashError(
 						`${ String(path) } have a trailing slash but is not a directory`,
 						path,
@@ -463,7 +469,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 	/**
 	 * Async generator method to return the directory listing as HTML
 	 * @param storageInfo - storage information
-	 * @yields {string} html parts
+	 * @yields {string} HTML parts
 	 */
 	async *getDirectoryListing(storageInfo: StorageInfo<GenericFileData<FileDescriptor>>):
 	AsyncGenerator<string, void, void> {
@@ -509,7 +515,7 @@ export class GenericFileSystemStorage<FileDescriptor> extends Storage<FilePath, 
 			? this.fsOpendir(storageInfo.attachedData.resolvedPath)
 			: {
 				[Symbol.asyncIterator]: async function *asyncIterator(this: GenericFileSystemStorage<FileDescriptor>) {
-					const res: Dirent[] = await this.fsReaddir(
+					const res = await this.fsReaddir(
 						storageInfo.attachedData.resolvedPath,
 						{ withFileTypes: true },
 					);

@@ -351,10 +351,10 @@ describe('http', () => {
 						.get('/name.txt')
 						.expect(200);
 					const lmod = Date.parse((<Record<string, string>> res.header)['last-modified']);
-					const date = new Date(lmod - 60_000).toUTCString();
+					const date = new Date(lmod - 60_000);
 					await request(app)
 						.get('/name.txt')
-						.set('If-Unmodified-Since', date)
+						.set('If-Unmodified-Since', date.toUTCString())
 						.expect('X-Send-Stream-Error', 'PreconditionFailedStorageError')
 						.expect(412);
 				});
@@ -516,6 +516,14 @@ describe('http', () => {
 						.expect('Content-Range', 'bytes 1-5/9')
 						.expect(206, '23456');
 				});
+
+				it('should serve satisfiable ranges when other ranges are unsatisfiable', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=1-2,9-50')
+						.expect('Content-Range', 'bytes 1-2/9')
+						.expect(206, '23');
+				});
 			});
 
 			describe('when if-range present', () => {
@@ -563,10 +571,11 @@ describe('http', () => {
 						.get('/nums.txt')
 						.expect(200);
 					const modified = Date.parse((<Record<string, string>> res.header)['last-modified']) - 20_000;
+					const date = new Date(modified);
 
 					await request(app)
 						.get('/nums.txt')
-						.set('If-Range', new Date(modified).toUTCString())
+						.set('If-Range', date.toUTCString())
 						.set('Range', 'bytes=0-0')
 						.expect(200, '123456789');
 				});
@@ -1997,7 +2006,7 @@ describe('http', () => {
 					override createReadableStream(si: StorageInfo<FileData>): Readable {
 						// eslint-disable-next-line @typescript-eslint/no-this-alias
 						const st = this;
-						return new class extends Readable {
+						const ErrorReadable = class extends Readable {
 							// eslint-disable-next-line sonarjs/no-reference-error
 							override pipe<T extends NodeJS.WritableStream>(
 								destination: T,
@@ -2012,7 +2021,8 @@ describe('http', () => {
 								await st.close(si);
 								callback(error);
 							}
-						}();
+						};
+						return new ErrorReadable();
 					}
 				}
 
@@ -2054,7 +2064,7 @@ describe('http', () => {
 					override createReadableStream(si: StorageInfo<FileData>): Readable {
 						// eslint-disable-next-line @typescript-eslint/no-this-alias
 						const st = this;
-						return new class extends Readable {
+						const ErrorReadable = class extends Readable {
 							override pipe<T extends NodeJS.WritableStream>(
 								destination: T,
 								options?: { end?: boolean },
@@ -2068,7 +2078,8 @@ describe('http', () => {
 								await st.close(si);
 								callback(error);
 							}
-						}();
+						};
+						return new ErrorReadable();
 					}
 				}
 
@@ -2110,7 +2121,7 @@ describe('http', () => {
 					override createReadableStream(si: StorageInfo<FileData>): Readable {
 						// eslint-disable-next-line @typescript-eslint/no-this-alias
 						const st = this;
-						return new class extends Readable {
+						const ErrorReadable = class extends Readable {
 							override pipe<T extends NodeJS.WritableStream>(
 								destination: T,
 								options?: { end?: boolean },
@@ -2124,7 +2135,8 @@ describe('http', () => {
 								await st.close(si);
 								callback(error);
 							}
-						}();
+						};
+						return new ErrorReadable();
 					}
 				}
 
@@ -2179,7 +2191,7 @@ describe('http', () => {
 					override createReadableStream(si: StorageInfo<FileData>): Readable {
 						// eslint-disable-next-line @typescript-eslint/no-this-alias
 						const st = this;
-						return new class extends Readable {
+						const ErrorReadable = class extends Readable {
 							override pipe<T extends NodeJS.WritableStream>(
 								destination: T,
 								options?: { end?: boolean },
@@ -2193,7 +2205,8 @@ describe('http', () => {
 								await st.close(si);
 								callback(error);
 							}
-						}();
+						};
+						return new ErrorReadable();
 					}
 				}
 
@@ -2644,8 +2657,9 @@ describe('http', () => {
 							headers,
 						);
 						lastResult = result;
-						// Create a proxy stream without respond method to test the fallback
-						// eslint-disable-next-line sonarjs/no-reference-error
+						/**
+						 * Create a proxy stream without respond method to test the fallback.
+						 */
 						const streamProxy = new Proxy(stream, {
 							get(target, prop: string | symbol) {
 								if (prop === 'respond') {

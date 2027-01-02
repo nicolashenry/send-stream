@@ -67,7 +67,8 @@ export function checkMultipartByteRangeString({
 	length: number;
 	stringValue: string;
 }) {
-	const { [index]: part } = parts;
+	// eslint-disable-next-line @typescript-eslint/prefer-destructuring
+	const part = parts[index];
 	if (part.type !== type) {
 		throw new Error(`wrong type for part at index ${ index }: ${ part.type } instead of ${ type }`);
 	}
@@ -101,7 +102,8 @@ export function checkMultipartByteRangeString({
 
 export function shouldNotHaveHeader(header: string) {
 	return (res: request.Response) => {
-		const { [header.toLowerCase()]: value } = <Record<string, string>> res.header;
+		// eslint-disable-next-line @typescript-eslint/prefer-destructuring
+		const value = (<Record<string, string>> res.header)[header.toLowerCase()];
 		strictEqual(
 			value,
 			undefined,
@@ -112,7 +114,8 @@ export function shouldNotHaveHeader(header: string) {
 
 export function shouldHaveHeader(header: string) {
 	return (res: request.Response) => {
-		const { [header.toLowerCase()]: value } = <Record<string, string>> res.header;
+		// eslint-disable-next-line @typescript-eslint/prefer-destructuring
+		const value = (<Record<string, string>> res.header)[header.toLowerCase()];
 		notStrictEqual(
 			value,
 			undefined,
@@ -182,6 +185,7 @@ class RawTestImpl implements PromiseLike<void> {
 		onfulfilled?: ((value: void) => TResult1 | PromiseLike<TResult1>) | null,
 		onrejected?: ((reason: unknown) => TResult2 | PromiseLike<TResult2>) | null,
 	): Promise<TResult1 | TResult2> {
+		// eslint-disable-next-line unicorn/prefer-then-catch -- Preserve Promise#then rejection-handler semantics.
 		return this.promise.then(onfulfilled, onrejected);
 	}
 
@@ -193,11 +197,7 @@ class RawTestImpl implements PromiseLike<void> {
 
 export function rawRequest(appObj: Server) {
 	return {
-		get(path: string) {
-			return new RawTestImpl(appObj, 'GET', path);
-		},
-		head(path: string) {
-			return new RawTestImpl(appObj, 'HEAD', path);
-		},
+		get: (path: string) => new RawTestImpl(appObj, 'GET', path),
+		head: (path: string) => new RawTestImpl(appObj, 'HEAD', path),
 	};
 }
