@@ -5,7 +5,6 @@ import jsdoc from "eslint-plugin-jsdoc";
 import unicorn from "eslint-plugin-unicorn";
 import n from "eslint-plugin-n";
 import sonarjs from "eslint-plugin-sonarjs";
-import regruPreferEarlyReturn from "@regru/eslint-plugin-prefer-early-return";
 import globals from "globals";
 import tsParser from "@typescript-eslint/parser";
 
@@ -23,7 +22,6 @@ export default tseslint.config(
         unicorn,
         n,
         sonarjs,
-        "@regru/prefer-early-return": regruPreferEarlyReturn,
     },
 
     languageOptions: {
@@ -1209,7 +1207,7 @@ export default tseslint.config(
         "unicorn/prefer-direct-iteration": "warn",
         "unicorn/prefer-dispose": "off",
         "unicorn/prefer-dom-node-html-methods": "off",
-        "unicorn/prefer-early-return": "off",
+        "unicorn/prefer-early-return": "warn",
         "unicorn/prefer-global-number-constants": "warn",
         "unicorn/prefer-identifier-import-export-specifiers": "warn",
         "unicorn/prefer-iterable-in-constructor": "warn",
@@ -1588,7 +1586,6 @@ export default tseslint.config(
         "sonarjs/web-sql-database": "off",
         "sonarjs/x-powered-by": "warn",
         "sonarjs/xml-parser-xxe": "warn",
-        "@regru/prefer-early-return/prefer-early-return": "warn",
     },
 },
 {
