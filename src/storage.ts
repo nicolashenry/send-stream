@@ -9,7 +9,7 @@ import { createBrotliCompress, createGzip, constants as zlibConstants } from 'no
 import { create as createContentDisposition } from 'content-disposition';
 import { lookup, charset } from 'mime-types';
 import parseRange from 'range-parser';
-import compressible from 'compressible';
+import { compressible } from 'compressible';
 
 import { StreamResponse } from './response';
 import { BufferStream, MultiStream } from './streams';
