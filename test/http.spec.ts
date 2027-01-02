@@ -472,9 +472,37 @@ describe('http', () => {
 						.set('Range', 'asdf')
 						.expect(200, '123456789');
 				});
+
+				it('should ignore valid ranges when the request contains an invalid range', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=0-0,1-x')
+						.expect(200, '123456789');
+				});
+
+				it('should ignore ranges without a dash', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=asdf')
+						.expect(200, '123456789');
+				});
 			});
 
 			describe('when multiple ranges', () => {
+				it('should ignore unsatisfiable ranges when a satisfiable range is present', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=1-1,9-')
+						.expect(206, '2');
+				});
+
+				it('should ignore the range request when a reversed range is present', async () => {
+					await request(app)
+						.get('/nums.txt')
+						.set('Range', 'bytes=1-1,2-0')
+						.expect(200, '123456789');
+				});
+
 				it('should respond with 206 with the multiple parts', async () => {
 					await request(app)
 						.get('/nums.txt')
